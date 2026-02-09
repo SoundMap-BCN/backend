@@ -85,3 +85,14 @@ Construido con **Java 21 + Spring Boot 3.4**, siguiendo arquitectura MVC, seguri
 ```bash
 git clone https://github.com/AngelaBello-creator/SoundMap-Backend.git
 cd soundmap-backend
+```
+
+## 2. Configurar variables de entorno
+
+Copia el archivo `.env.example` a un nuevo archivo llamado `.env` y completa los valores necesarios:
+
+```bash
+cp .env.example .env
+```
+
+Edita el archivo `.env` con tus credenciales de base de datos.
