@@ -38,9 +38,6 @@ public class JwtFilter extends OncePerRequestFilter {
                 String token = authHeader.substring(7);
                 String email = jwtUtil.getEmailFromToken(token);
 
-                System.out.println("➡ TOKEN RECIBIDO: " + token);
-                System.out.println("➡ EMAIL DEL TOKEN: " + email);
-
                 if (email != null && SecurityContextHolder.getContext().getAuthentication() == null) {
 
                     UserDetails userDetails = userDetailsService.loadUserByUsername(email);
@@ -55,17 +52,10 @@ public class JwtFilter extends OncePerRequestFilter {
                     authToken.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
 
                     SecurityContextHolder.getContext().setAuthentication(authToken);
-
-                    System.out.println("✔ Usuario autenticado y metido en SecurityContext");
                 }
 
-            } catch (Exception e) {
-                System.out.println("❌ ERROR EN JWT FILTER:");
-                e.printStackTrace();
+            } catch (Exception ignored) {
             }
-        } else {
-            System.out.println("⚠ NO HAY HEADER Authorization válido");
-            System.out.println("Header recibido: " + authHeader);
         }
 
         filterChain.doFilter(request, response);
