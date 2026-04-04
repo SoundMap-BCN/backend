@@ -72,10 +72,7 @@ public class SoundService {
 
    
     public List<SoundResponse> getAll() {
-        return soundRepository.findAll()
-                .stream()
-                .map(soundMapper::toSoundResponse)
-                .toList();
+        return soundMapper.toSoundResponseList(soundRepository.findAll());
     }
 
  
@@ -107,9 +104,6 @@ public class SoundService {
         User user = userRepository.findByEmail(email)
                 .orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
 
-        return soundRepository.findByUser(user)
-                .stream()
-                .map(soundMapper::toSoundResponse)
-                .toList();
+        return soundMapper.toSoundResponseList(soundRepository.findByUser(user));
     }
 }
