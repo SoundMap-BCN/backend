@@ -1,8 +1,11 @@
 package com.soundmap.backend.security;
 
 import io.jsonwebtoken.Claims;
+import io.jsonwebtoken.ExpiredJwtException;
+import io.jsonwebtoken.JwtException;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
@@ -10,8 +13,11 @@ import java.nio.charset.StandardCharsets;
 import java.security.Key;
 import java.util.Date;
 
+@Slf4j
 @Component
 public class JwtUtil {
+
+    private static final int MIN_SECRET_LENGTH = 32;
 
     private final String secret;
     private final long expirationMs;
@@ -20,6 +26,18 @@ public class JwtUtil {
             @Value("${jwt.secret}") String secret,
             @Value("${jwt.expiration-ms}") long expirationMs
     ) {
+        if (secret == null || secret.trim().isEmpty()) {
+            throw new IllegalArgumentException("JWT secret must not be null or empty");
+        }
+
+        if (secret.length() < MIN_SECRET_LENGTH) {
+            throw new IllegalArgumentException("JWT secret must be at least 32 characters long");
+        }
+
+        if (expirationMs <= 0) {
+            throw new IllegalArgumentException("JWT expiration must be greater than 0");
+        }
+
         this.secret = secret;
         this.expirationMs = expirationMs;
     }
@@ -48,7 +66,14 @@ public class JwtUtil {
         try {
             extractClaims(token);
             return true;
-        } catch (Exception e) {
+        } catch (ExpiredJwtException e) {
+            log.trace("JWT token has expired");
+            return false;
+        } catch (JwtException e) {
+            log.trace("JWT validation failed: {}", e.getMessage());
+            return false;
+        } catch (IllegalArgumentException e) {
+            log.trace("JWT claims string is empty");
             return false;
         }
     }

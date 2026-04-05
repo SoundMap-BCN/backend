@@ -5,6 +5,9 @@ import com.soundmap.backend.dto.LoginResponse;
 import com.soundmap.backend.dto.RegisterRequest;
 import com.soundmap.backend.dto.UserResponse;
 import com.soundmap.backend.entity.User;
+import com.soundmap.backend.exception.InvalidCredentialsException;
+import com.soundmap.backend.exception.UserAlreadyExistsException;
+import com.soundmap.backend.exception.UserNotFoundException;
 import com.soundmap.backend.mapper.UserMapper;
 import com.soundmap.backend.repository.UserRepository;
 import com.soundmap.backend.security.JwtUtil;
@@ -22,6 +25,9 @@ public class AuthService {
     private final JwtUtil jwtUtil;
 
     public UserResponse register(RegisterRequest request) {
+        if (userRepository.findByEmail(request.getEmail()).isPresent()) {
+            throw new UserAlreadyExistsException("El email ya está registrado");
+        }
         User user = buildUser(request);
         userRepository.save(user);
         return userMapper.toUserResponse(user);
@@ -49,12 +55,12 @@ public class AuthService {
 
     private User findUserByEmail(String email) {
         return userRepository.findByEmail(email)
-                .orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
+                .orElseThrow(() -> new UserNotFoundException("Usuario no encontrado"));
     }
 
     private void validatePassword(String rawPassword, String encodedPassword) {
         if (!encoder.matches(rawPassword, encodedPassword)) {
-            throw new RuntimeException("Contraseña incorrecta");
+            throw new InvalidCredentialsException("Contraseña incorrecta");
         }
     }
 

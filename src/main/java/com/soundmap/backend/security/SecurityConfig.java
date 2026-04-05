@@ -47,12 +47,16 @@ public class SecurityConfig {
                 .cors(cors -> cors.configurationSource(corsConfigurationSource()))
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
+                        // Rutas públicas (explícitas y específicas)
+                        .requestMatchers("/auth/login", "/auth/register").permitAll()
+                        // Rutas autenticadas
                         .requestMatchers("/auth/me").authenticated()
-                        .requestMatchers("/auth/**").permitAll()
-                        .requestMatchers("/api/sounds/audio/**").permitAll()
                         .requestMatchers("/api/sounds/upload").authenticated()
                         .requestMatchers("/api/sounds/**").authenticated()
-                        .anyRequest().permitAll()
+                        // Archivos de audio son públicos (descarga)
+                        .requestMatchers("/api/sounds/audio/**").permitAll()
+                        // Negar todo lo demás por defecto (seguridad por defecto)
+                        .anyRequest().denyAll()
                 )
                 .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class);
 
